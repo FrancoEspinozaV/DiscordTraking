@@ -15,17 +15,22 @@ const config = {
 };
 
 function formatCLTTime(date) {
-  const cltOffset = -3 * 60;
-  const utcTime = date.getTime() + (date.getTimezoneOffset() * 60000);
-  const cltTime = new Date(utcTime + (cltOffset * 60000));
+  const formatted = date.toLocaleString('es-CL', {
+    timeZone: 'America/Santiago',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  });
   
-  const year = cltTime.getFullYear();
-  const month = String(cltTime.getMonth() + 1).padStart(2, '0');
-  const day = String(cltTime.getDate()).padStart(2, '0');
-  const hours = String(cltTime.getHours()).padStart(2, '0');
-  const minutes = String(cltTime.getMinutes()).padStart(2, '0');
+  const match = formatted.match(/(\d{2})-(\d{2})-(\d{4}),?\s*(\d{2}):(\d{2})/);
+  if (match) {
+    return `${match[3]}-${match[2]}-${match[1]} ${match[4]}:${match[5]} (CLT)`;
+  }
   
-  return `${year}-${month}-${day} ${hours}:${minutes} (CLT)`;
+  return formatted + ' (CLT)';
 }
 
 function calculateDuration(startTime, endTime) {
