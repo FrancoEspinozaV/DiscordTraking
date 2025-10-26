@@ -4,6 +4,8 @@ const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildVoiceStates,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
   ],
 });
 
@@ -138,6 +140,84 @@ client.on('interactionCreate', async interaction => {
     config.botEnabled = !config.botEnabled;
     const status = config.botEnabled ? 'activados' : 'desactivados';
     return interaction.reply({ content: `Los mensajes de log han sido ${status}.`, ephemeral: true });
+  }
+});
+
+client.on('messageCreate', async message => {
+  if (message.author.bot) return;
+  if (!message.content.startsWith('?')) return;
+  
+  const hasAdminPermissions = message.member.permissions.has(PermissionFlagsBits.Administrator);
+  
+  if (!hasAdminPermissions) {
+    return message.reply('❌ No tienes permisos de administrador para usar este comando.');
+  }
+  
+  const args = message.content.slice(1).trim().split(/ +/);
+  const command = args[0].toLowerCase();
+  
+  if (command === 'setchannel') {
+    const channelId = args[1];
+    
+    if (!channelId) {
+      return message.reply('❌ Debes proporcionar el ID del canal. Uso: `?setchannel [ID_del_canal]`');
+    }
+    
+    try {
+      const channel = await client.channels.fetch(channelId);
+      
+      if (!channel || !channel.isTextBased()) {
+        return message.reply('❌ ID de canal inválido o el canal no es un canal de texto.');
+      }
+      
+      config.logChannelId = channelId;
+      return message.reply(`✅ Canal de logs configurado: **${channel.name}**`);
+    } catch (error) {
+      return message.reply('❌ No se pudo encontrar el canal con ese ID.');
+    }
+  }
+  
+  if (command === 'addchannel') {
+    const channelId = args[1];
+    
+    if (!channelId) {
+      return message.reply('❌ Debes proporcionar el ID del canal. Uso: `?addchannel [ID_del_canal]`');
+    }
+    
+    try {
+      const channel = await client.channels.fetch(channelId);
+      
+      if (!channel || channel.type !== 2) {
+        return message.reply('❌ ID de canal inválido o el canal no es un canal de voz.');
+      }
+      
+      config.trackedChannels.add(channelId);
+      return message.reply(`✅ Canal de voz agregado al tracking: **${channel.name}**`);
+    } catch (error) {
+      return message.reply('❌ No se pudo encontrar el canal con ese ID.');
+    }
+  }
+  
+  if (command === 'togglebot') {
+    config.botEnabled = !config.botEnabled;
+    const status = config.botEnabled ? 'activados ✅' : 'desactivados ❌';
+    return message.reply(`Los mensajes de log han sido ${status}`);
+  }
+  
+  if (command === 'help' || command === 'ayuda') {
+    const helpMessage = `
+**📋 Comandos Disponibles (Solo Administradores)**
+
+\`?setchannel [ID_canal]\` - Configura el canal donde se enviarán los logs
+\`?addchannel [ID_canal]\` - Agrega un canal de voz al tracking
+\`?togglebot\` - Activa o desactiva los mensajes de log
+\`?help\` - Muestra este mensaje de ayuda
+
+**ℹ️ Cómo obtener IDs de canales:**
+1. Habilita el Modo Desarrollador en Discord
+2. Click derecho en el canal → Copiar ID
+    `;
+    return message.reply(helpMessage);
   }
 });
 
