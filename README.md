@@ -34,46 +34,62 @@ Bot de Discord que monitorea automáticamente la entrada y salida de usuarios en
 
 Todos los comandos solo pueden ser usados por usuarios con permisos de administrador en el servidor.
 
-### `/setchannel [channel_id]`
+El bot soporta **dos tipos de comandos**: Slash Commands (`/`) y Prefix Commands (`?`)
+
+### Comandos con Prefix `?` (Recomendado)
+
+#### `?setchannel [channel_id]`
 Configura el canal de texto donde se enviarán todos los logs.
-
-**Ejemplo:**
 ```
-/setchannel channel_id:123456789012345678
+?setchannel 123456789012345678
 ```
 
-### `/addchannel [channel_id]`
+#### `?addchannel [channel_id]`
 Agrega un canal de voz a la lista de canales monitoreados.
-
-**Ejemplo:**
 ```
-/addchannel channel_id:987654321098765432
+?addchannel 987654321098765432
 ```
 
-### `/togglebot`
-Activa o desactiva el envío de mensajes de log (el bot seguirá monitoreando, pero no enviará mensajes cuando esté desactivado).
+#### `?togglebot`
+Activa o desactiva el envío de mensajes de log.
+```
+?togglebot
+```
 
-**Ejemplo:**
+#### `?help`
+Muestra la lista de comandos disponibles.
 ```
-/togglebot
+?help
 ```
+
+### Slash Commands (Alternativo)
+
+También puedes usar comandos slash si los configuraste correctamente:
+
+- `/setchannel channel_id:[ID]`
+- `/addchannel channel_id:[ID]`
+- `/togglebot`
 
 ## 📝 Formato de Logs
 
-Cuando un usuario entra a un canal monitoreado:
+Los logs se envían como **embeds con una barra de color azul** a la izquierda y **mencionan al usuario** directamente.
+
+**Cuando un usuario entra a un canal monitoreado:**
 ```
-[ENTRÓ] — Usuario: FrancoEspinoza
+[ENTRÓ] — Usuario: @FrancoEspinoza
 Canal: ICC - Raid 2
 Hora: 2025-10-25 14:12 (CLT)
 ```
 
-Cuando un usuario sale de un canal monitoreado:
+**Cuando un usuario sale de un canal monitoreado:**
 ```
-[SALIÓ] — Usuario: FrancoEspinoza
+[SALIÓ] — Usuario: @FrancoEspinoza
 Canal: ICC - Raid 2
 Hora: 2025-10-25 15:03 (CLT)
 Duración en canal: 0h51m
 ```
+
+*Nota: Los mensajes aparecen como embeds con barra azul a la izquierda y el usuario es mencionado con @.*
 
 ## 🔧 Cómo Obtener IDs de Canales
 

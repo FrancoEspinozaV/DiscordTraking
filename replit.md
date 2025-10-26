@@ -12,14 +12,18 @@ Bot de Discord que monitorea y registra la entrada y salida de usuarios en canal
 
 ## Comandos Disponibles (Solo Administradores)
 
-### /setchannel [channel_id]
-Configura el canal de texto donde se enviarán los logs de actividad.
+El bot soporta dos tipos de comandos:
 
-### /addchannel [channel_id]
-Agrega un canal de voz a la lista de canales monitoreados.
+### Comandos con Prefix `?` (Recomendado)
+- `?setchannel [channel_id]` - Configura el canal de logs
+- `?addchannel [channel_id]` - Agrega un canal de voz al tracking  
+- `?togglebot` - Activa/desactiva los mensajes de log
+- `?help` - Muestra ayuda con todos los comandos
 
-### /togglebot
-Activa o desactiva el envío de mensajes de log.
+### Slash Commands `/` (Alternativo)
+- `/setchannel [channel_id]` - Configura el canal de logs
+- `/addchannel [channel_id]` - Agrega un canal de voz al tracking
+- `/togglebot` - Activa/desactiva los mensajes de log
 
 ## Configuración
 
@@ -39,16 +43,18 @@ El bot necesita los siguientes permisos en Discord:
 
 ## Formato de Logs
 
+Los logs se envían como **Discord Embeds** con barra de color azul a la izquierda y mencionan al usuario con `@`.
+
 **Entrada:**
 ```
-[ENTRÓ] — Usuario: NombreUsuario
+[ENTRÓ] — Usuario: @NombreUsuario
 Canal: Nombre del Canal
 Hora: 2025-10-25 14:12 (CLT)
 ```
 
 **Salida:**
 ```
-[SALIÓ] — Usuario: NombreUsuario
+[SALIÓ] — Usuario: @NombreUsuario
 Canal: Nombre del Canal
 Hora: 2025-10-25 15:03 (CLT)
 Duración en canal: 0h51m

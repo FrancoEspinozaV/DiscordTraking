@@ -1,4 +1,4 @@
-const { Client, GatewayIntentBits, PermissionFlagsBits, SlashCommandBuilder, REST, Routes } = require('discord.js');
+const { Client, GatewayIntentBits, PermissionFlagsBits, SlashCommandBuilder, REST, Routes, EmbedBuilder } = require('discord.js');
 
 const client = new Client({
   intents: [
@@ -43,13 +43,13 @@ function calculateDuration(startTime, endTime) {
   return `${hours}h${String(minutes).padStart(2, '0')}m`;
 }
 
-async function sendLog(message) {
+async function sendLog(embed) {
   if (!config.botEnabled || !config.logChannelId) return;
   
   try {
     const logChannel = await client.channels.fetch(config.logChannelId);
     if (logChannel) {
-      await logChannel.send(message);
+      await logChannel.send({ embeds: [embed] });
     }
   } catch (error) {
     console.error('Error sending log:', error);
@@ -73,8 +73,11 @@ client.on('voiceStateUpdate', async (oldState, newState) => {
     
     config.userSessions.set(`${userId}-${newChannelId}`, joinTime);
     
-    const logMessage = `[ENTRÓ] — Usuario: ${username}\nCanal: ${channel.name}\nHora: ${formatCLTTime(joinTime)}`;
-    await sendLog(logMessage);
+    const embed = new EmbedBuilder()
+      .setColor(0x3498DB)
+      .setDescription(`**[ENTRÓ]** — Usuario: <@${userId}>\nCanal: ${channel.name}\nHora: ${formatCLTTime(joinTime)}`);
+    
+    await sendLog(embed);
   }
   
   if (oldChannelId && config.trackedChannels.has(oldChannelId)) {
@@ -85,8 +88,11 @@ client.on('voiceStateUpdate', async (oldState, newState) => {
       const duration = calculateDuration(startTime, endTime);
       const channel = oldState.channel;
       
-      const logMessage = `[SALIÓ] — Usuario: ${username}\nCanal: ${channel.name}\nHora: ${formatCLTTime(endTime)}\nDuración en canal: ${duration}`;
-      await sendLog(logMessage);
+      const embed = new EmbedBuilder()
+        .setColor(0x3498DB)
+        .setDescription(`**[SALIÓ]** — Usuario: <@${userId}>\nCanal: ${channel.name}\nHora: ${formatCLTTime(endTime)}\nDuración en canal: ${duration}`);
+      
+      await sendLog(embed);
       
       config.userSessions.delete(sessionKey);
     }
