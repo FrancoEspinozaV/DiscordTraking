@@ -170,18 +170,24 @@ client.once('ready', async () => {
   
   try {
     console.log('Registrando comandos slash...');
+    console.log(`Servidores detectados: ${client.guilds.cache.size}`);
+    
+    if (client.guilds.cache.size === 0) {
+      console.log('⚠️  ADVERTENCIA: No se detectaron servidores.');
+      console.log('⚠️  Asegúrate de que el bot esté invitado a un servidor con el scope "applications.commands"');
+    }
     
     for (const guild of client.guilds.cache.values()) {
       await rest.put(
         Routes.applicationGuildCommands(client.user.id, guild.id),
         { body: commands }
       );
-      console.log(`Comandos registrados en el servidor: ${guild.name}`);
+      console.log(`✅ Comandos registrados en: ${guild.name} (ID: ${guild.id})`);
     }
     
     console.log('Comandos slash registrados exitosamente');
   } catch (error) {
-    console.error('Error registrando comandos:', error);
+    console.error('❌ Error registrando comandos:', error);
   }
 });
 
